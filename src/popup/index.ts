@@ -5,6 +5,7 @@ import {
   urlToOrigin,
 } from "../lib/origins.js";
 import { checkOrigin, request } from "../lib/permissions.js";
+import { setupCssEditor } from "../lib/codemirror.js";
 
 const $ = document.querySelector.bind(document) as (
   selector: string
@@ -44,13 +45,6 @@ const mainStep = async function (domain: string) {
 
   $(".main").style.display = "block";
 
-  // Have to create the editor after the element is visible,
-  // or initially the cursor is not displayed.
-  // @ts-expect-error
-  const editor = CodeMirror.fromTextArea($(".main-textarea"), {
-    autofocus: true,
-  });
-
   function sync() {
     chrome.runtime.sendMessage({
       type: "settings-changed",
@@ -59,14 +53,21 @@ const mainStep = async function (domain: string) {
     });
   }
 
-  editor.on("change", function () {
-    currentSettings.css = editor.getValue();
-    sync();
+  // Have to create the editor after the element is visible,
+  // or initially the cursor is not displayed.
+  const editor = await setupCssEditor({
+    doc: document,
+    textarea: $(".main-textarea") as HTMLTextAreaElement,
+    nestingLevel: 2,
+    onChange: function (value) {
+      currentSettings.css = value;
+      sync();
 
-    const maxlength = $(".main-textarea").getAttribute("maxlength");
-    if (currentSettings.css.length > Number(maxlength))
-      $(".main").dataset["tooLong"] = true as never as string;
-    else delete $(".main").dataset["tooLong"];
+      const maxlength = $(".main-textarea").getAttribute("maxlength");
+      if (currentSettings.css.length > Number(maxlength))
+        $(".main").dataset["tooLong"] = true as never as string;
+      else delete $(".main").dataset["tooLong"];
+    },
   });
 
   editor.setValue(currentSettings.css);
