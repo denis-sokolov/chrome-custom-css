@@ -3,7 +3,7 @@ export type Settings = {
   textAttributesSelector: string;
 };
 
-export const Persist = (function () {
+export const makePersist = function () {
   const mapToObject = (input: Iterable<[string, any]>) => {
     const output: Record<string, any> = {};
     for (let [k, v] of input) output[k] = v;
@@ -71,4 +71,4 @@ export const Persist = (function () {
       }
     },
   };
-})();
+};

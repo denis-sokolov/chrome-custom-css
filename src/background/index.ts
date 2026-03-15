@@ -4,7 +4,9 @@ import {
   urlToDomain,
 } from "../lib/origins.js";
 import { getAllOrigins, onAddedOrigins, remove } from "../lib/permissions.js";
-import { Persist, type Settings } from "./persist.js";
+import { makePersist, type Settings } from "./persist.js";
+
+const persist = makePersist();
 
 const getTabsForDomain = async function (domain: string) {
   const tabMatchesDomain = function (tab: chrome.tabs.Tab, domain: string) {
@@ -21,7 +23,7 @@ const initTab = async function (tab: chrome.tabs.Tab) {
   const url = tab.url;
   if (!url) return;
   const domain = urlToDomain(url);
-  const t = await Promise.all([Persist.get(domain), injectTabCode(tab)]);
+  const t = await Promise.all([persist.get(domain), injectTabCode(tab)]);
   const settings = t[0];
   if (!settings.css) return;
   updateTab(tab, settings);
@@ -48,12 +50,12 @@ const updateTab = function (tab: chrome.tabs.Tab, settings: any) {
 setTimeout(async function () {
   const isWorthy = (settings: Settings) => Boolean(settings.css.trim());
 
-  const items = await Persist.getAll();
+  const items = await persist.getAll();
   const domainsToKeep = items
     .filter((item) => isWorthy(item.settings))
     .map((item) => item.domain);
 
-  Persist.remove(
+  persist.remove(
     items.filter((item) => !isWorthy(item.settings)).map((item) => item.domain)
   );
 
@@ -79,7 +81,7 @@ onAddedOrigins(function (origins) {
 
 chrome.runtime.onMessage.addListener(function (msg, _sender, sendResponse) {
   if (msg.type !== "get-settings") return false;
-  Persist.get(msg.domain).then(sendResponse);
+  persist.get(msg.domain).then(sendResponse);
   return true;
 });
 
@@ -87,6 +89,6 @@ chrome.runtime.onMessage.addListener(async function (msg) {
   if (msg.type === "settings-changed") {
     const tabs = await getTabsForDomain(msg.domain);
     tabs.forEach((tab) => updateTab(tab, msg.settings));
-    Persist.set(msg.domain, () => msg.settings);
+    persist.set(msg.domain, () => msg.settings);
   }
 });
