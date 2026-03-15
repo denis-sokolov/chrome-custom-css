@@ -86,9 +86,12 @@ chrome.runtime.onMessage.addListener(function (msg, _sender, sendResponse) {
 });
 
 chrome.runtime.onMessage.addListener(async function (msg) {
-  if (msg.type === "settings-changed") {
-    const tabs = await getTabsForDomain(msg.domain);
-    tabs.forEach((tab) => updateTab(tab, msg.settings));
-    persist.set(msg.domain, () => msg.settings);
-  }
+  if (msg.type !== "settings-changed") return;
+
+  // Save
+  persist.set(msg.domain, () => msg.settings);
+
+  // Broadcast
+  const tabs = await getTabsForDomain(msg.domain);
+  tabs.forEach((tab) => updateTab(tab, msg.settings));
 });
