@@ -3,20 +3,21 @@ export type Settings = {
   textAttributesSelector: string;
 };
 
+const mapToObject = (input: Iterable<[string, any]>) => {
+  const output: Record<string, any> = {};
+  for (let [k, v] of input) output[k] = v;
+  return output;
+};
+const prefix = "custom-css-";
+const keyFor = (domain: string) => prefix + domain;
+const isDomainKey = (key: string) => key.startsWith(prefix);
+const domainFromKey = (key: string) => key.substr(prefix.length);
+const settingsFromValue = (value: Partial<Settings>) => ({
+  css: value.css || "",
+  textAttributesSelector: value.textAttributesSelector || "",
+});
+
 export const makePersist = function () {
-  const mapToObject = (input: Iterable<[string, any]>) => {
-    const output: Record<string, any> = {};
-    for (let [k, v] of input) output[k] = v;
-    return output;
-  };
-  const prefix = "custom-css-";
-  const keyFor = (domain: string) => prefix + domain;
-  const isDomainKey = (key: string) => key.startsWith(prefix);
-  const domainFromKey = (key: string) => key.substr(prefix.length);
-  const settingsFromValue = (value: Partial<Settings>) => ({
-    css: value.css || "",
-    textAttributesSelector: value.textAttributesSelector || "",
-  });
   const writeCache = new globalThis.Map<
     string,
     Settings & { updated: number }
