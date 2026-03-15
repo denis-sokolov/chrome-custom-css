@@ -1,29 +1,18 @@
-import {
-  originToDomain,
-  urlMatchesDomain,
-  urlToDomain,
-} from "../lib/origins.js";
+import { originToDomain, urlToDomain } from "../lib/origins.js";
 import { getAllOrigins, onAddedOrigins, remove } from "../lib/permissions.js";
 import { makePersist, type Settings } from "./persist.js";
+import { getTabsForDomain, injectTabCode } from "../lib/tabs.js";
 
 const persist = makePersist();
-
-const getTabsForDomain = async function (domain: string) {
-  const tabMatchesDomain = function (tab: chrome.tabs.Tab, domain: string) {
-    const url = tab.url;
-    if (!url || !domain) return false;
-    return urlMatchesDomain(url, domain);
-  };
-
-  const tabs = await chrome.tabs.query({});
-  return tabs.filter((tab) => tabMatchesDomain(tab, domain));
-};
 
 const initTab = async function (tab: chrome.tabs.Tab) {
   const url = tab.url;
   if (!url) return;
   const domain = urlToDomain(url);
-  const t = await Promise.all([persist.get(domain), injectTabCode(tab)]);
+  const t = await Promise.all([
+    persist.get(domain),
+    injectTabCode(tab, "src/content/index.js"),
+  ]);
   const settings = t[0];
   if (!settings.css) return;
   updateTab(tab, settings);
@@ -31,13 +20,6 @@ const initTab = async function (tab: chrome.tabs.Tab) {
 
 const initTabs = async function (tabs: chrome.tabs.Tab[]) {
   return Promise.all(tabs.map(initTab));
-};
-
-const injectTabCode = async function (tab: chrome.tabs.Tab) {
-  await chrome.scripting.executeScript({
-    target: { tabId: tab.id! },
-    files: ["src/content/index.js"],
-  });
 };
 
 const updateTab = function (tab: chrome.tabs.Tab, settings: any) {
