@@ -5,7 +5,6 @@ import {
   urlToOrigin,
 } from "../lib/origins.js";
 import { checkOrigin, request } from "../lib/permissions.js";
-import { Persist } from "../lib/persist.js";
 
 const $ = document.querySelector.bind(document) as (
   selector: string
@@ -33,7 +32,10 @@ const permissionStep = function (domain: string) {
 };
 
 const mainStep = async function (domain: string) {
-  let currentSettings = await Persist.get(domain);
+  let currentSettings = await chrome.runtime.sendMessage({
+    type: "get-settings",
+    domain,
+  });
 
   $(".main-textarea-label").innerText = chrome.i18n.getMessage(
     "main_textarea_label",

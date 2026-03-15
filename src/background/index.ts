@@ -77,6 +77,12 @@ onAddedOrigins(function (origins) {
     });
 });
 
+chrome.runtime.onMessage.addListener(function (msg, _sender, sendResponse) {
+  if (msg.type !== "get-settings") return false;
+  Persist.get(msg.domain).then(sendResponse);
+  return true;
+});
+
 chrome.runtime.onMessage.addListener(async function (msg) {
   if (msg.type === "settings-changed") {
     const tabs = await getTabsForDomain(msg.domain);
