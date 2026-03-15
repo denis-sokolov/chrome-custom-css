@@ -64,7 +64,7 @@ setTimeout(async function () {
     (origin) => domainsToKeep.indexOf(originToDomain(origin)) === -1
   );
   remove(originsToDrop);
-}, 100);
+}, 15000);
 
 chrome.tabs.onUpdated.addListener((_id, _info, tab) => {
   initTab(tab);
