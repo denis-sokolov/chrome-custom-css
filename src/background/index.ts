@@ -1,12 +1,16 @@
-import { Origins } from "../lib/origins.js";
-import { Permissions } from "../lib/permissions.js";
+import {
+  originToDomain,
+  urlMatchesDomain,
+  urlToDomain,
+} from "../lib/origins.js";
+import { getAllOrigins, onAddedOrigins, remove } from "../lib/permissions.js";
 import { Persist, type Settings } from "../lib/persist.js";
 
 const getTabsForDomain = async function (domain: string) {
   const tabMatchesDomain = function (tab: chrome.tabs.Tab, domain: string) {
     const url = tab.url;
     if (!url || !domain) return false;
-    return Origins.urlMatchesDomain(url, domain);
+    return urlMatchesDomain(url, domain);
   };
 
   const tabs = await chrome.tabs.query({});
@@ -16,7 +20,7 @@ const getTabsForDomain = async function (domain: string) {
 const initTab = async function (tab: chrome.tabs.Tab) {
   const url = tab.url;
   if (!url) return;
-  const domain = Origins.urlToDomain(url);
+  const domain = urlToDomain(url);
   const t = await Promise.all([Persist.get(domain), injectTabCode(tab)]);
   const settings = t[0];
   if (!settings.css) return;
@@ -53,20 +57,20 @@ setTimeout(async function () {
     items.filter((item) => !isWorthy(item.settings)).map((item) => item.domain)
   );
 
-  const origins = await Permissions.getAllOrigins();
+  const origins = await getAllOrigins();
   const originsToDrop = origins.filter(
-    (origin) => domainsToKeep.indexOf(Origins.originToDomain(origin)) === -1
+    (origin) => domainsToKeep.indexOf(originToDomain(origin)) === -1
   );
-  Permissions.remove(originsToDrop);
+  remove(originsToDrop);
 }, 100);
 
 chrome.tabs.onUpdated.addListener((_id, _info, tab) => {
   initTab(tab);
 });
 
-Permissions.onAddedOrigins(function (origins) {
+onAddedOrigins(function (origins) {
   origins
-    .map((origin) => Origins.originToDomain(origin))
+    .map((origin) => originToDomain(origin))
     .forEach(async function (domain) {
       const tabs = await getTabsForDomain(domain);
       initTabs(tabs);

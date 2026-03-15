@@ -1,5 +1,10 @@
-import { Origins } from "../lib/origins.js";
-import { Permissions } from "../lib/permissions.js";
+import {
+  cosmeticDomain,
+  domainToOrigins,
+  originToDomain,
+  urlToOrigin,
+} from "../lib/origins.js";
+import { checkOrigin, request } from "../lib/permissions.js";
 import { Persist } from "../lib/persist.js";
 
 const $ = document.querySelector.bind(document) as (
@@ -13,12 +18,12 @@ const invalidTabStep = function () {
 const permissionStep = function (domain: string) {
   $(".request-permission-p").innerText = chrome.i18n.getMessage(
     "need_permission",
-    Origins.cosmeticDomain(domain)
+    cosmeticDomain(domain)
   );
 
   $(".request-permission-button").addEventListener("click", function () {
-    const origins = Origins.domainToOrigins(domain);
-    Permissions.request(origins).then(function () {
+    const origins = domainToOrigins(domain);
+    request(origins).then(function () {
       $(".request-permission").style.display = "none";
       mainStep(domain);
     });
@@ -32,7 +37,7 @@ const mainStep = async function (domain: string) {
 
   $(".main-textarea-label").innerText = chrome.i18n.getMessage(
     "main_textarea_label",
-    Origins.cosmeticDomain(domain)
+    cosmeticDomain(domain)
   );
 
   $(".main").style.display = "block";
@@ -76,10 +81,10 @@ chrome.tabs.query({ active: true, currentWindow: true }, async function (tabs) {
   if (tabs.length !== 1) return;
   const url = tabs[0]!.url;
   if (!url) return invalidTabStep();
-  const origin = Origins.urlToOrigin(url);
-  const domain = Origins.originToDomain(origin);
+  const origin = urlToOrigin(url);
+  const domain = originToDomain(origin);
 
-  const allowed = await Permissions.checkOrigin(origin);
+  const allowed = await checkOrigin(origin);
   if (allowed) mainStep(domain);
   else permissionStep(domain);
 });
