@@ -1,7 +1,8 @@
 import { originToDomain, urlToDomain } from "../lib/origins.js";
-import { getAllOrigins, onAddedOrigins, remove } from "../lib/permissions.js";
-import { makePersist, type Settings } from "./persist.js";
+import { onAddedOrigins } from "../lib/permissions.js";
+import { makePersist } from "./persist.js";
 import { getTabsForDomain, injectTabCode } from "../lib/tabs.js";
+import { cleanup } from "./cleanup.js";
 
 const persist = makePersist();
 
@@ -29,24 +30,7 @@ const updateTab = function (tab: chrome.tabs.Tab, settings: any) {
   });
 };
 
-setTimeout(async function () {
-  const isWorthy = (settings: Settings) => Boolean(settings.css.trim());
-
-  const items = await persist.getAll();
-  const domainsToKeep = items
-    .filter((item) => isWorthy(item.settings))
-    .map((item) => item.domain);
-
-  persist.remove(
-    items.filter((item) => !isWorthy(item.settings)).map((item) => item.domain)
-  );
-
-  const origins = await getAllOrigins();
-  const originsToDrop = origins.filter(
-    (origin) => domainsToKeep.indexOf(originToDomain(origin)) === -1
-  );
-  remove(originsToDrop);
-}, 15000);
+setTimeout(() => cleanup(persist), 15000);
 
 chrome.tabs.onUpdated.addListener((_id, _info, tab) => {
   initTab(tab);
