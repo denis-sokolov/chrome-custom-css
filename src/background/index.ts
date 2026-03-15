@@ -4,7 +4,7 @@ import {
   urlToDomain,
 } from "../lib/origins.js";
 import { getAllOrigins, onAddedOrigins, remove } from "../lib/permissions.js";
-import { Persist, type Settings } from "../lib/persist.js";
+import { Persist, type Settings } from "./persist.js";
 
 const getTabsForDomain = async function (domain: string) {
   const tabMatchesDomain = function (tab: chrome.tabs.Tab, domain: string) {
