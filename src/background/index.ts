@@ -51,13 +51,16 @@ chrome.runtime.onMessage.addListener(function (msg, _sender, sendResponse) {
   return true;
 });
 
-chrome.runtime.onMessage.addListener(async function (msg) {
+// Not async: Chrome treats a returned promise as the reply to the sender,
+// which would answer "get-settings" with undefined.
+chrome.runtime.onMessage.addListener(function (msg) {
   if (msg.type !== "settings-changed") return;
 
   // Save
   persist.set(msg.domain, () => msg.settings);
 
   // Broadcast
-  const tabs = await getTabsForDomain(msg.domain);
-  tabs.forEach((tab) => updateTab(tab, msg.settings));
+  getTabsForDomain(msg.domain).then((tabs) =>
+    tabs.forEach((tab) => updateTab(tab, msg.settings))
+  );
 });
