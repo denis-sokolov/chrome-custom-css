@@ -6,6 +6,8 @@ import {
 } from "../lib/origins.js";
 import { checkOrigin, request } from "../lib/permissions.js";
 import { setupCssEditor } from "../lib/codemirror.js";
+import { type Area, fitsInSync } from "../lib/storage.js";
+import type { SaveResult } from "../background/persist.js";
 
 const $ = document.querySelector.bind(document) as (
   selector: string
@@ -33,9 +35,34 @@ const permissionStep = function (domain: string) {
 };
 
 const mainStep = async function (domain: string) {
-  let currentSettings = await chrome.runtime.sendMessage({
+  const reply = await chrome.runtime.sendMessage({
     type: "get-settings",
     domain,
+  });
+  const currentSettings = reply.settings;
+
+  function showStatus(area: Area) {
+    $(".storage-status-text").innerText = chrome.i18n.getMessage(
+      area === "sync" ? "storage_synced" : "storage_local"
+    );
+    $("#storage-info").innerText = chrome.i18n.getMessage(
+      area === "sync"
+        ? "storage_info_synced"
+        : fitsInSync(domain, { ...currentSettings, updated: Date.now() })
+        ? "storage_info_local_sync_full"
+        : "storage_info_local_too_long"
+    );
+  }
+  showStatus(reply.area);
+
+  chrome.runtime.onMessage.addListener(function (msg) {
+    if (msg.type !== "save-result") return;
+    for (const result of msg.results as SaveResult[]) {
+      if (result.domain !== domain) continue;
+      const failed = "error" in result;
+      $(".save-error").hidden = !failed;
+      if (!failed) showStatus(result.area);
+    }
   });
 
   $(".main-textarea-label").innerText = chrome.i18n.getMessage(
@@ -62,11 +89,6 @@ const mainStep = async function (domain: string) {
     onChange: function (value) {
       currentSettings.css = value;
       sync();
-
-      const maxlength = $(".main-textarea").getAttribute("maxlength");
-      if (currentSettings.css.length > Number(maxlength))
-        $(".main").dataset["tooLong"] = true as never as string;
-      else delete $(".main").dataset["tooLong"];
     },
   });
 

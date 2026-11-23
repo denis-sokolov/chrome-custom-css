@@ -30,20 +30,40 @@ label[title] .text {
   min-width: 400px;
 }
 
-.too-long-warning {
-  display: none;
-}
-[data-too-long] .too-long-warning {
-  display: block;
+.save-error {
   color: red;
   font-weight: bold;
-  padding: 12px;
+  padding: 8px 12px;
   margin: 0;
 }
+.save-error[hidden] {
+  display: none;
+}
 
-.main-textarea-label {
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   font-size: 70%;
-  margin-left: 0.5em;
+  padding: 0 0.5em;
+}
+.storage-status {
+  color: #555;
+}
+.storage-info-button {
+  background: none;
+  border: 0;
+  padding: 2px 4px;
+  font-size: 110%;
+  color: inherit;
+}
+#storage-info {
+  max-width: 300px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  border: 1px solid gray;
+  border-radius: 4px;
 }
 .main-textarea {
   border: 0;

@@ -20,5 +20,26 @@
   },
   "need_permission": {
     "message": "\"$1\" 도메인에 스타일을 삽입하기 위해 권한이 필요합니다."
+  },
+  "save_error": {
+    "message": "저장되지 않음: Chrome이 이 스타일을 동기화에도, 이 컴퓨터에도 저장하지 못했습니다."
+  },
+  "storage_info_label": {
+    "message": "스타일이 저장되는 위치"
+  },
+  "storage_info_local_sync_full": {
+    "message": "이 확장 프로그램의 Chrome 동기화 공간(모든 사이트 합계 약 100KB)이 가득 차서 이 스타일은 이 컴퓨터에만 저장되며 다른 컴퓨터에서는 사용할 수 없습니다. 더 이상 필요 없는 사이트의 스타일을 지우면 다시 동기화됩니다."
+  },
+  "storage_info_local_too_long": {
+    "message": "이 스타일은 사이트당 약 8KB까지 허용하는 Chrome 동기화에 비해 너무 길어서 이 컴퓨터에만 저장되며 다른 컴퓨터에서는 사용할 수 없습니다. 줄이면 다시 동기화됩니다."
+  },
+  "storage_info_synced": {
+    "message": "이 사이트의 스타일은 Chrome 동기화로 저장되어, Chrome에 로그인한 모든 컴퓨터에서 사용할 수 있습니다."
+  },
+  "storage_local": {
+    "message": "이 컴퓨터에만 저장"
+  },
+  "storage_synced": {
+    "message": "동기화됨"
   }
 }

@@ -14,7 +14,7 @@ const initTab = async function (tab: chrome.tabs.Tab) {
     persist.get(domain),
     injectTabCode(tab, "src/content/index.js"),
   ]);
-  const settings = t[0];
+  const settings = t[0].settings;
   if (!settings.css) return;
   updateTab(tab, settings);
 };

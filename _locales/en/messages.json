@@ -23,5 +23,26 @@
   },
   "need_permission": {
     "message": "Need permission to edit $1"
+  },
+  "save_error": {
+    "message": "Not saved: Chrome could not store these styles, either in sync or on this computer."
+  },
+  "storage_info_label": {
+    "message": "Where these styles are saved"
+  },
+  "storage_info_local_sync_full": {
+    "message": "Chrome sync space for this extension is full (about 100 KB for all your sites together), so these styles are saved on this computer only and are not available on your other computers. Clear styles on sites you no longer need and they will sync again."
+  },
+  "storage_info_local_too_long": {
+    "message": "These styles are too long for Chrome sync, which allows about 8 KB per site, so they are saved on this computer only and are not available on your other computers. Shorten them and they will sync again."
+  },
+  "storage_info_synced": {
+    "message": "Your styles for this site are saved with Chrome sync, so they follow you to every computer where you're signed in to Chrome."
+  },
+  "storage_local": {
+    "message": "This computer only"
+  },
+  "storage_synced": {
+    "message": "Synced"
   }
 }
