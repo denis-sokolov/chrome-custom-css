@@ -1,6 +1,8 @@
 import {
   type Area,
   type StoredValue,
+  decode,
+  encode,
   fitsInSync,
   isSyncFullError,
   keyFor,
@@ -30,18 +32,19 @@ const write = async function (
   value: StoredValue
 ): Promise<SaveResult> {
   const key = keyFor(domain);
-  if (fitsInSync(domain, value)) {
+  const stored = await encode(value);
+  if (fitsInSync(domain, stored)) {
     try {
-      await chrome.storage.sync.set({ [key]: value });
+      await chrome.storage.sync.set({ [key]: stored });
     } catch (error) {
       const message = errorMessage(error);
       if (!isSyncFullError(message)) return { domain, error: message };
-      return writeLocal(domain, value);
+      return writeLocal(domain, stored);
     }
     await chrome.storage.local.remove(key).catch(() => {});
     return { domain, area: "sync" };
   }
-  return writeLocal(domain, value);
+  return writeLocal(domain, stored);
 };
 
 const writeLocal = async function (
@@ -90,9 +93,16 @@ export const makePersist = function () {
     if (writeCache.has(key))
       return { settings: settingsFromValue(writeCache.get(key)!), area };
     if (area === "local")
-      return { settings: settingsFromValue(local[key] as Settings), area };
+      return {
+        settings: settingsFromValue(await decode(local[key] as StoredValue)),
+        area,
+      };
     const sync = await chrome.storage.sync.get(key);
-    return { settings: settingsFromValue(sync[key] || {}), area };
+    const value = sync[key] as StoredValue | undefined;
+    return {
+      settings: settingsFromValue(value ? await decode(value) : {}),
+      area,
+    };
   };
 
   return {
@@ -102,14 +112,18 @@ export const makePersist = function () {
         chrome.storage.sync.get(null),
         chrome.storage.local.get(null),
       ]);
-      const merged = new globalThis.Map<string, Partial<Settings>>();
-      for (const source of [sync, local, Object.fromEntries(writeCache)])
+      const merged = new globalThis.Map<string, Promise<Partial<Settings>>>();
+      for (const source of [sync, local])
         for (const [key, value] of Object.entries(source))
-          if (isDomainKey(key)) merged.set(key, value as Partial<Settings>);
-      return [...merged].map(([key, value]) => ({
-        domain: domainFromKey(key),
-        settings: settingsFromValue(value),
-      }));
+          if (isDomainKey(key)) merged.set(key, decode(value as StoredValue));
+      for (const [key, value] of writeCache)
+        merged.set(key, Promise.resolve(value));
+      return Promise.all(
+        [...merged].map(async ([key, value]) => ({
+          domain: domainFromKey(key),
+          settings: settingsFromValue(await value),
+        }))
+      );
     },
     remove: async function (domains: string[]) {
       const keys = domains.map(keyFor);

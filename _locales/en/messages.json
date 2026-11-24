@@ -34,7 +34,7 @@
     "message": "Chrome sync space for this extension is full (about 100 KB for all your sites together), so these styles are saved on this computer only and are not available on your other computers. Clear styles on sites you no longer need and they will sync again."
   },
   "storage_info_local_too_long": {
-    "message": "These styles are too long for Chrome sync, which allows about 8 KB per site, so they are saved on this computer only and are not available on your other computers. Shorten them and they will sync again."
+    "message": "These styles are too long for Chrome sync even after compression (Chrome sync allows about 8 KB per site, compressed), so they are saved on this computer only and are not available on your other computers. Shorten them and they will sync again."
   },
   "storage_info_synced": {
     "message": "Your styles for this site are saved with Chrome sync, so they follow you to every computer where you're signed in to Chrome."
