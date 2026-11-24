@@ -1,3 +1,8 @@
+# 1.5.0
+
+- Styles are now compresssed to allow for larger CSS styles.
+- If styles are too large even compressed, they now continue to work, they just don’t sync.
+
 # 1.4.0
 
 - It is now possible to elements based on their text, something not possible with pure CSS.
