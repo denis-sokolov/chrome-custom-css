@@ -72,8 +72,9 @@ section.message {
   outline: 0;
   padding: 5px;
 }
-.CodeMirror-empty {
-  color: lightgray;
+/* Outranks the text colour rules in codemirror.css, which loads later */
+.CodeMirror.CodeMirror-empty pre.CodeMirror-placeholder {
+  color: #aaa;
 }
 
 .text-attributes {
