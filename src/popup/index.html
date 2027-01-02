@@ -26,7 +26,7 @@
         <span class="storage-status">
           <span class="storage-status-text"></span>
           <button
-            class="storage-info-button"
+            class="info-button"
             popovertarget="storage-info"
             data-i18n-aria-label="storage_info_label"
           >
@@ -34,7 +34,7 @@
           </button>
         </span>
       </div>
-      <div id="storage-info" popover></div>
+      <div id="storage-info" class="info-popover" popover></div>
       <textarea
         autofocus
         spellcheck="false"
@@ -42,13 +42,24 @@
         class="main-textarea"
         placeholder="a { color: blue }"
       ></textarea>
-      <label
-        class="text-attributes"
-        title="Elements matching this selector will get their text contents exposed in a `text` attribute for using in the CSS above. Note a performance penalty, try to narrow down the selector."
-      >
-        <span class="text">Text attributes selector:</span>
-        <input type="text" placeholder="div.small" />
-      </label>
+      <div class="text-attributes">
+        <div class="text-attributes-heading">
+          <label for="text-attributes-input">Text attributes selector:</label>
+          <button
+            class="info-button"
+            popovertarget="text-attributes-info"
+            aria-label="About the text attributes selector"
+          >
+            &#9432;
+          </button>
+        </div>
+        <div id="text-attributes-info" class="info-popover" popover>
+          Elements matching this selector will get their text contents exposed
+          in a `text` attribute for using in the CSS above. Note a performance
+          penalty, try to narrow down the selector.
+        </div>
+        <input id="text-attributes-input" type="text" placeholder="div.small" />
+      </div>
     </section>
   </div>
 
